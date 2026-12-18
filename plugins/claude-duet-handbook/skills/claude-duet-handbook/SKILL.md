@@ -12,7 +12,7 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 **Channel (live chat)**
 - Of channel, task and scheduled run, only the channel can start a Claude Code session, after the user taps Start on the session card. A session can start more sessions itself.
 - Can make tasks, start threads, post and message a running session.
-- Hears a session when it ends a turn: the channel wakes within a second and reads the reply. The session doesn't send anything.
+- Hears a session when it ends a turn: the channel wakes within a second and reads the reply. The session doesn't send anything, so when the channel reports what a session said, it read that; the session didn't message it.
 - A trusted channel (lock icon) can message sessions on the user's computer, but hears a session only at turn end. An untrusted channel can't reach the computer, but a cloud session it messages can reply mid-turn.
 - Making a channel trusted takes a one-time card and a fresh sign-in, and can't be undone. Do it when the channel is made, not mid-task.
 
