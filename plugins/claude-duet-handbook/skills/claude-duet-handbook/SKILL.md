@@ -13,7 +13,9 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 - Of channel, task and scheduled run, only the channel can start a Claude Code session, after the user taps Start on the session card. A session can start more sessions itself.
 - Can make tasks, start threads, post and message a running session.
 - Hears a session when it ends a turn: the channel wakes within a second and reads the reply. The session doesn't send anything, so when the channel reports what a session said, it read that; the session didn't message it.
-- A trusted channel (lock icon) can message sessions on the user's computer, but hears a session only at turn end. An untrusted channel can't reach the computer, but a cloud session it messages can reply mid-turn.
+- A session can reply to a channel mid-turn only when the channel's message carried a reply address. Without one, the channel hears the session only at turn end.
+- Tentative: the trusted-device lock (lock icon) looks like what removes the reply address. One unlocked channel got 3 of 3 replies and one locked channel got 0 of 2, and only those two were compared.
+- Only a trusted channel can message sessions on the user's computer.
 - Making a channel trusted takes a one-time card and a fresh sign-in, and can't be undone. Do it when the channel is made, not mid-task.
 
 **Task (thread)**
@@ -39,7 +41,10 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 - A cloud session has web search and fetch but none of the user's Chrome or sign-ins. A session on the user's own computer can use their Chrome through Claude in Chrome, and may also have a built-in browser pane and computer use.
 - Messaging a session shows the user an Allow card, one per message. A request spoken on a voice call always goes to the card.
 - The card is skipped when the channel attaches the user's own message, written less than 10 minutes earlier. It arrives as a note quoting those words, and the session acts only on what they ask for.
-- Every message a session sends to another session, even its own parent, waits for the user's Allow. So a session can't report progress by message; the watcher reads it instead.
+- Every fresh session has a send tool: cloud, laptop, and laptop after an app restart. It can message its own child and a session it didn't start.
+- The refusals seen came only from orders relayed through a channel, not from a missing tool. Type an order to message another session in that session itself.
+- The send tools differ. claude-code-remote send_message needs a session_id; a name alone only looks it up. ccd_session_mgmt send_message reaches only sessions on the same laptop. The built-in SendMessage works by title.
+- A session's message can be held for the user's Allow each time, as a cloud child's messages to its parent were. Don't rely on messages for progress; the watcher reads it instead.
 - A session on the user's computer can message a cloud session. A cloud session can't message one on the computer.
 - A session takes an answer or a go only from the user, never from another session. To pass one on, relay the user's message with interpreted_user_request saying what it answers; a bare "yes" won't pass.
 
