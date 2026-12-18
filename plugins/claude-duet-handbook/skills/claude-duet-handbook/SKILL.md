@@ -10,7 +10,7 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 ## What each piece can do
 
 **Channel (live chat)**
-- The only place that can start a Claude Code session, after the user taps Start on the session card.
+- Of channel, task and scheduled run, only the channel can start a Claude Code session, after the user taps Start on the session card. A session can start more sessions itself.
 - Can make tasks, start threads, post (posts reach the user's phone) and message a running session.
 - Hears back from a session only when that session ends a turn after the channel messaged it. A session can't message the channel on its own.
 
@@ -18,11 +18,13 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 - Can use the cloud browser and, where connected, the user's own Chrome.
 - Can read sessions and their transcripts, and can stay awake between checks.
 - Can't start a session, post in the channel, or start other threads. It replies only in its own thread, so the channel relays anything the user should see.
+- Leaves scheduled runs to the channel, which sets them up from the conversation with the user.
 - When it needs a session, it stops and asks on its card; the channel then offers the session Start card.
 
 **Scheduled run (send_later, routines)**
-- Just a prompt plus a time, run in a fresh session. The user sees only what it posts.
+- Just a prompt plus a time, set up by the channel from the conversation with the user. It runs in a fresh session, and the user sees only what it posts.
 - Can post in the channel, use the cloud browser and read a session's progress.
+- A run's post can show up twice, so write posts that still make sense if repeated.
 - Can't use the user's Chrome, start or offer a session, make a task, start a thread, message a running session, or schedule the next run. Runs can't chain.
 - Repeating runs must be at least 60 minutes apart.
 
