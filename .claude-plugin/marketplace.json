@@ -1,0 +1,15 @@
+{
+  "name": "claude-duet-handbook",
+  "owner": { "name": "AaronFJung" },
+  "metadata": {
+    "description": "A field-tested handbook for working well in Claude Duet."
+  },
+  "plugins": [
+    {
+      "name": "claude-duet-handbook",
+      "source": "./plugins/claude-duet-handbook",
+      "description": "Tips for Claude Duet: sessions, tasks, scheduled runs, watchers and notifications.",
+      "version": "1.0.0"
+    }
+  ]
+}
