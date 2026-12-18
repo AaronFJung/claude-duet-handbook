@@ -11,8 +11,10 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 
 **Channel (live chat)**
 - Of channel, task and scheduled run, only the channel can start a Claude Code session, after the user taps Start on the session card. A session can start more sessions itself.
-- Can make tasks, start threads, post (posts reach the user's phone) and message a running session.
-- Hears back from a session only when that session ends a turn after the channel messaged it. A session has no way to address the channel, so it can't message it on its own.
+- Can make tasks, start threads, post and message a running session.
+- Hears a session when it ends a turn: the channel wakes within a second and reads the reply. The session doesn't send anything.
+- A trusted channel (lock icon) can message sessions on the user's computer, but hears a session only at turn end. An untrusted channel can't reach the computer, but a cloud session it messages can reply mid-turn.
+- Making a channel trusted takes a one-time card and a fresh sign-in, and can't be undone. Do it when the channel is made, not mid-task.
 
 **Task (thread)**
 - Can use the cloud browser and, where connected, the user's own Chrome.
@@ -21,45 +23,53 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 - Leaves scheduled runs to the channel, which sets them up from the conversation with the user.
 - Can message a running session only after the user taps Allow on the card.
 - When it needs a session, it stops and asks on its card; the channel then offers the session Start card.
+- Its page shows the latest reply under the first unticked step, so send finished_step as each phase ends. new_update notes never show there.
 
-**Scheduled run (send_later, routines)**
+**Scheduled run (one-time send_later, repeating routine)**
 - Just a prompt plus a time, set up by the channel from the conversation with the user. It runs in a fresh session, and nothing reaches the user except what it posts.
 - Can post in the channel, use the cloud browser and read a session's progress.
-- A one-time run's post can show up twice, so write posts that still make sense if repeated.
-- Can't use the user's Chrome, start or offer a session, make a task, start a thread, message a running session, or schedule the next run. Runs can't chain.
-- Repeating runs must be at least 60 minutes apart.
+- A one-time run's post goes to the user as written and can show up twice, so write posts that still make sense if repeated.
+- A routine's post is silent. It wakes the channel, and the channel's relay is what the user sees.
+- Can't use the user's Chrome, start or offer a session, make a task or a suggested task, start a thread, message a running session, or schedule the next run. Runs can't chain.
+- A suggested task needs a user message from the last hour. So a daily nudge is a routine post, the channel's relay, and the user's tap on Start.
+- Routines must be at least 60 minutes apart. Hourly ones fire on time.
 
 **Claude Code session**
 - Good for heavy or batch work; it can run its own subagents. Do a batch as one session with subagents, not one session per item.
 - A cloud session has web search and fetch but none of the user's Chrome or sign-ins. A session on the user's own computer can use their Chrome through Claude in Chrome, and may also have a built-in browser pane and computer use.
-- Messaging a session shows the user an Allow card, even when they typed the request.
+- Messaging a session shows the user an Allow card, one per message. A request spoken on a voice call always goes to the card.
+- The card is skipped when the channel attaches the user's own message, written less than 10 minutes earlier. It arrives as a note quoting those words, and the session acts only on what they ask for.
+- Every message a session sends to another session, even its own parent, waits for the user's Allow. So a session can't report progress by message; the watcher reads it instead.
+- A session on the user's computer can message a cloud session. A cloud session can't message one on the computer.
+- A session takes an answer or a go only from the user, never from another session. To pass one on, relay the user's message with interpreted_user_request saying what it answers; a bare "yes" won't pass.
 
 ## Watching a session
 
 The pattern that works:
 
-1. The channel offers the session card. Once the user taps Start, the channel makes a task named for the work.
-2. Name the session after its watcher task so the two are easy to match.
+1. The channel offers the session card. The card's message is the session's first instruction, so write it as a full brief: what to do, for how long, and what to say when it's done.
+2. Once the user taps Start, the channel makes a task named for the work, and names the session to match.
 3. Ping the new session right away, so its Allow card shows while the user is still looking.
-4. The task's thread is the watcher. It reads the session every 2 minutes, staying awake between checks, and replies only when something changes: stuck, asking the user something, or done. Check every 5 minutes or more for work that isn't interactive, to save usage.
+4. The task's thread is the watcher. It reads the session every 2 minutes, staying awake between checks, and replies when something changes: stuck, asking the user something, or done. If the user wants to follow progress, it quotes each new message instead; settle which at the start. Check every 5 minutes or more for work that isn't interactive, to save usage.
 5. The channel relays each change as one short post, which buzzes the user's phone.
 6. The task card mirrors the session: Working; Ready for you when it waits on the user; ready to mark done when it's finished.
-7. An hourly scheduled run can be a backup check; the channel passes on what it finds.
+7. An hourly routine can be a backup check; the channel relays what it finds.
 8. Archive the session once it's done and the user has seen the result.
 
 Keep the watcher task's title, steps and summary about the work in plain words ("Filling out the Acme form"), never about how the checking works.
 
 ## Phone notifications
 
-- An alert is a normal post from the channel. The phone shows the channel's name as the title and the post's text as the body, so short, clear channel names make good titles.
-- Posts from the live channel buzz the phone. A one-time run's post may or may not, and a repeating run's post can stay hidden until the channel passes it on. For an alert that must reach the user, have the live channel post it.
-- The Allow card for messaging a session also pushes to the phone. Its text is fixed and can't be changed.
-- Apart from the Allow card, the phone shows the text of whichever post reaches it, unchanged. For a repeating run that is the channel's relay, so write the relay as the alert.
+- A channel post buzzes the phone with the Duet icon, the channel's name as the title and the post's text as the body. Short, clear channel names make good titles.
+- A session can push the phone itself. That push shows the Claude icon and the session's name, and a cloud session's push is marked Time Sensitive. Name sessions as carefully as channels.
+- A routine's post doesn't buzz; the channel's relay does, so write the relay as the alert. A one-time run's post may or may not buzz.
+- A post or push can be dropped while the user is active in the app, so no single alert is sure to arrive. For something that must be seen, repeat it or ask for a reply.
+- The Allow card also pushes to the phone. That notification's text is fixed.
 - No change, no post. Posting with nothing new teaches the user to ignore alerts.
 
 ## Writing alerts and messages
 
-- One or two plain sentences, leading with what happened or what the user needs to do. The first line is all most people read on a lock screen.
+- One or two plain sentences, leading with what happened or what the user needs to do. The lock screen cuts a post off after about four lines.
 - Name the work, not the machinery: "Hey, the report is ready for you", not "Session 123 ended its turn".
 - No labels, headers, lists, emoji or status codes. Write it the way a person would text it.
 - When the user must act, ask a question they can answer from the alert: "The export has a few questions. Do you approve?"
