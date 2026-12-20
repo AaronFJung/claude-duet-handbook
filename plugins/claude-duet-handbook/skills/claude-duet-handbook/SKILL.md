@@ -35,6 +35,21 @@ Tips learned by testing Claude Duet. They describe how Duet behaves, not anyone'
 - Can't use the user's Chrome, start or offer a session, make a task or a suggested task, start a thread, message a running session, or schedule the next run. Runs can't chain.
 - A suggested task needs a user message from the last hour. So a daily nudge is a routine post, the channel's relay, and the user's tap on Start.
 - Routines must be at least 60 minutes apart. Hourly ones fire on time.
+- The limits above are for runs a channel makes, which run in the cloud. A channel can't point a run at the user's own computer. create_trigger with that computer's environment_id is refused ("a session of this project can create sessions on its own environment only"). The next block covers what worked instead.
+
+**Scheduled runs on the user's own computer (two test runs, Dec 2026)**
+- Seen in two one-time runs on one Linux machine on one day. Treat it as a lead, and do a one-time test run before relying on it.
+- Set this up only when the user asks for it. The channel offers a Claude Code session card on that computer and the user taps Start. That session calls create_trigger with create_new_session_on_fire true and no environment_id. Each run then started a fresh session on that same computer.
+- One run had Claude in Chrome with that machine's own browser, the only one listed. It opened and closed a tab and started a Haiku subagent. That browser has whatever is signed in on that machine, which may not be the browser the user works in every day.
+- The other run read from Google Drive and Gmail. The Sheets tools loaded but weren't called, and no writes were tried. This worked though the routine stored no connectors, its settings showed "connectors none" and create_trigger warned about it. Whether that access lasts is unknown.
+- With no model set, the run used the default (Sonnet). Setting the run's own model is untested, so ask for cheaper subagents in the prompt.
+- Have the setup session reply with the routine's id, and keep it. The live channel read the routine by id with get_trigger (last_run.session_id), read the run with list_events and archived the run's session.
+- A scheduled run made by the channel can't be the checker. get_trigger refused the routine as another project's, and it couldn't find the run. Don't count on the channel being woken when a run ends. Check from a live channel turn, and tell the user that is when they'll hear.
+- A run there is still unattended. Having Chrome and connectors doesn't change what a run with no one there may do.
+- Untested: repeating schedules, a computer that is off or offline at run time (assume the run fails), connector writes, and whether a routine keeps firing after its setup session is archived.
+- Archive each run's session once read. Archive the setup session when no more runs are due.
+- Name every routine "Remote Duet: " plus the channel name plus the job, like "Remote Duet: trip-planning daily fare check". In both test runs the run's session showed in the session list as ⚡ plus the routine's name, so that name is what the user sees.
+- The prefix tells the user that the channel starts, reads and archives these sessions, so they can leave them alone. Give the setup session the same prefix, like "Remote Duet: trip-planning fare check setup". Renaming it from the channel is untested.
 
 **Claude Code session**
 - Good for heavy or batch work; it can run its own subagents. Do a batch as one session with subagents, not one session per item.
@@ -83,6 +98,6 @@ Keep the watcher task's title, steps and summary about the work in plain words (
 ## Housekeeping
 
 - Use connected apps first; use a browser only where no connector does the job.
-- Every thread or session closes its own browser tabs when done.
+- Any session, task or routine that uses Chrome closes every tab it opened when it finishes, fails or stops. If it loses the browser connection, it closes them on reconnect, or tells the user which tabs are still open. Tabs left behind pile up in the user's browser, and nobody can tell which run they belong to.
 - Keep one start-here note per channel with what the user has told it, and read it first.
 - A session may not have this handbook loaded, so put anything it must follow in the message you send it.
